@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Legenda por Voz</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: black;
+        color: #00ff88;
+        font-family: Arial, Helvetica, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+    }
+
+    button {
+        font-size: 22px;
+        padding: 18px 30px;
+        border-radius: 10px;
+        border: none;
+        background: #00ff88;
+        color: black;
+        cursor: pointer;
+        margin-bottom: 20px;
+    }
+
+    #texto {
+        width: 90%;
+        max-width: 800px;
+        font-size: 26px;
+        text-align: center;
+        white-space: pre-wrap;
+        line-height: 1.4;
+    }
+</style>
+</head>
+<body>
+
+<button id="btn">🎤 Iniciar Legenda</button>
+<div id="texto">Aguardando...</div>
+
+<script>
+let mediaRecorder;
+let stream;
+
+const btn = document.getElementById("btn");
+const texto = document.getElementById("texto");
+
+btn.onclick = async () => {
+    btn.disabled = true;
+    btn.innerText = "🎙️ Ouvindo...";
+
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    mediaRecorder = new MediaRecorder(stream, {
+        mimeType: "audio/mp4" // OBRIGATÓRIO para iOS
+    });
+
+    mediaRecorder.ondataavailable = async (e) => {
+        if (e.data.size === 0) return;
+
+        const formData = new FormData();
+        formData.append("audio", e.data, "audio.mp4");
+
+        try {
+            const res = await fetch("/transcrever", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.texto) {
+                texto.innerText += "\n\n" + data.texto;
+            }
+
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    mediaRecorder.start(3000); // envia áudio a cada 3s
+};
+</script>
+
+</body>
+</html>

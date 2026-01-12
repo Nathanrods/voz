@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Legenda por Voz</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: Arial, Helvetica, sans-serif;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+
+    #texto {
+        flex: 1;
+        padding: 30px;
+        font-size: 32px;
+        line-height: 1.6;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+
+    #controls {
+        background: #111;
+        padding: 12px;
+        display: flex;
+        justify-content: center;
+    }
+
+    button {
+        padding: 12px 25px;
+        font-size: 18px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .start { background: #00ff99; color: #000; }
+    .stop { background: #ff4444; color: #fff; }
+</style>
+</head>
+
+<body>
+
+<div id="texto">Toque em "Iniciar" e fale normalmente.</div>
+
+<div id="controls">
+    <button id="startBtn" class="start">Iniciar</button>
+</div>
+
+<script>
+const texto = document.getElementById("texto");
+const startBtn = document.getElementById("startBtn");
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+let escutando = false;
+let textoFinal = "";
+let timeoutParagrafo;
+
+function formatarTexto(frase) {
+    frase = frase.trim();
+
+    // Evita duplicação simples
+    if (textoFinal.endsWith(frase)) return "";
+
+    // Primeira letra maiúscula
+    frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+
+    // Pontuação básica automática
+    if (!/[.!?]$/.test(frase)) {
+        frase += ".";
+    }
+
+    return frase + " ";
+}
+
+if (!SpeechRecognition) {
+    texto.innerText = "Seu navegador não suporta reconhecimento de voz.";
+    startBtn.style.display = "none";
+} else {
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "pt-BR";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event) => {
+        let parcial = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const resultado = event.results[i][0].transcript;
+
+            if (event.results[i].isFinal) {
+                textoFinal += formatarTexto(resultado) + "\n\n";
+                clearTimeout(timeoutParagrafo);
+            } else {
+                parcial += resultado;
+            }
+        }
+
+        texto.innerText = textoFinal + parcial;
+        texto.scrollTop = texto.scrollHeight;
+
+        clearTimeout(timeoutParagrafo);
+        timeoutParagrafo = setTimeout(() => {
+            textoFinal += "\n";
+        }, 2200);
+    };
+
+    recognition.onend = () => {
+        if (escutando) recognition.start();
+    };
+
+    startBtn.onclick = () => {
+        if (!escutando) {
+            recognition.start();
+            escutando = true;
+            startBtn.textContent = "Parar";
+            startBtn.className = "stop";
+        } else {
+            recognition.stop();
+            escutando = false;
+            startBtn.textContent = "Iniciar";
+            startBtn.className = "start";
+        }
+    };
+}
+</script>
+
+</body>
+</html>

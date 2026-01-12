@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legenda por Voz</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        font-family: -apple-system, BlinkMacSystemFont, Arial, Helvetica, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 420px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 22px;
+        font-size: 22px;
+        font-weight: bold;
+        text-align: center;
+        border-radius: 12px;
+        transition: transform 0.1s ease, opacity 0.1s ease;
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+        opacity: 0.9;
+    }
+
+    .pc {
+        background: #00bfff;
+        color: #000;
+    }
+
+    .mobile {
+        background: #00ff99;
+        color: #000;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Legenda por Voz</h1>
+
+    <!-- Ajuste os links abaixo -->
+    <a href="pc.html">
+        <div class="btn pc">Versão Computador</div>
+    </a>
+
+    <a href="celular.html">
+        <div class="btn mobile">Versão Celular</div>
+    </a>
+</div>
+
+</body>
+</html>
